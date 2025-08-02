@@ -1,6 +1,6 @@
 import 'dotenv/config';
 
-import { fetchCredentials } from '../../src';
+import { fetchCredentials, fetchUserInfo } from '../../src';
 
 describe('Functional tests on built code', () => {
 	describe('fetchCredentials', () => {
@@ -50,6 +50,24 @@ describe('Functional tests on built code', () => {
 				// eslint-disable-next-line jest/no-conditional-expect
 				expect(err.info.json.error_description).toBe('Invalid client_id');
 			}
+		});
+	});
+
+	describe('fetchUserInfo', () => {
+		test('should retrieve user information', async () => {
+			const { CLIENT_ID, API_KEY } = process.env;
+
+			const credentials = await fetchCredentials(
+				CLIENT_ID ?? '',
+				API_KEY ?? '',
+			);
+
+			const userInfo = await fetchUserInfo(credentials);
+
+			console.log(userInfo);
+			// These are both UUIDs.
+			expect(userInfo.uuid.length).toBe(36);
+			expect(userInfo.organizationUuid.length).toBe(36);
 		});
 	});
 });

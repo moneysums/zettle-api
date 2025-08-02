@@ -1,8 +1,4 @@
-export interface ApiErrorInfo {
-	response?: Response;
-	json?: unknown;
-	[k: string]: unknown;
-}
+import { ZettleError, getZettleErrorInfo } from './zettle-error';
 
 export interface Credentials {
 	clientId: string;
@@ -11,25 +7,11 @@ export interface Credentials {
 	accessTokenExpires: number;
 }
 
-const baseUrl = 'https://oauth.zettle.com';
-
-class ApiError extends Error {
-	readonly info: ApiErrorInfo;
-
-	constructor(msg: string, info: ApiErrorInfo) {
-		super(msg);
-		this.info = info;
-	}
+export interface UserInfo {
+	uuid: string;
+	organizationUuid: string;
 }
-
-const getApiErrorInfo = async (response: Response): Promise<ApiErrorInfo> => {
-	const info: ApiErrorInfo = { response };
-
-	if (response.headers.get('content-type') === 'application/json') {
-		info.json = await response.json();
-	}
-	return info;
-};
+const baseUrl = 'https://oauth.zettle.com';
 
 /**
  * Create Zettle client credentials with API key assertion grant.
@@ -51,9 +33,9 @@ export const fetchCredentials = async (
 	const response = await fetch(`${baseUrl}/token`, req);
 
 	if (response.status !== 200) {
-		throw new ApiError(
+		throw new ZettleError(
 			`API Error: ${response.statusText}`,
-			await getApiErrorInfo(response),
+			await getZettleErrorInfo(response),
 		);
 	}
 
@@ -63,5 +45,32 @@ export const fetchCredentials = async (
 		apiKey,
 		accessToken: `${json.access_token}`,
 		accessTokenExpires: requestTime + json.expires_in * 1000,
+	};
+};
+
+/**
+ * Fetch information about a user.
+ *
+ * @param credentials
+ * @returns
+ */
+export const fetchUserInfo = async (
+	credentials: Credentials,
+): Promise<UserInfo> => {
+	const req: RequestInit = {
+		headers: { Authorization: `Bearer ${credentials.accessToken}` },
+	};
+	const response = await fetch(`${baseUrl}/users/self`, req);
+	if (response.status !== 200) {
+		throw new ZettleError(
+			`API Error: ${response.statusText}`,
+			await getZettleErrorInfo(response),
+		);
+	}
+
+	const json = await response.json();
+	return {
+		uuid: `${json.uuid}`,
+		organizationUuid: `${json.organizationUuid}`,
 	};
 };

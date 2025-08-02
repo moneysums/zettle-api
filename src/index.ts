@@ -1,1 +1,1 @@
-export { fetchCredentials } from './zettle/index';
+export { fetchCredentials, fetchUserInfo } from './zettle/auth';
