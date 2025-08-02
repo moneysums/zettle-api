@@ -1,1 +1,1 @@
-export { createApiClient } from './zettle/index';
+export { fetchCredentials } from './zettle/index';
