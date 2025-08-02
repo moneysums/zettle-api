@@ -1,4 +1,4 @@
-import { ZettleError, getZettleErrorInfo } from './zettle-error';
+import { zettleFetch } from './zettle-fetch';
 
 export interface Credentials {
 	clientId: string;
@@ -23,21 +23,14 @@ export const fetchCredentials = async (
 	clientId: string,
 	apiKey: string,
 ): Promise<Credentials> => {
+	const requestTime = new Date().valueOf();
 	const body = `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&client_id=${clientId}&assertion=${apiKey}`;
-	const req: RequestInit = {
+
+	const response = await zettleFetch(`${baseUrl}/token`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 		body,
-	};
-	const requestTime = new Date().valueOf();
-	const response = await fetch(`${baseUrl}/token`, req);
-
-	if (response.status !== 200) {
-		throw new ZettleError(
-			`API Error: ${response.statusText}`,
-			await getZettleErrorInfo(response),
-		);
-	}
+	});
 
 	const json = await response.json();
 	return {
@@ -57,16 +50,7 @@ export const fetchCredentials = async (
 export const fetchUserInfo = async (
 	credentials: Credentials,
 ): Promise<UserInfo> => {
-	const req: RequestInit = {
-		headers: { Authorization: `Bearer ${credentials.accessToken}` },
-	};
-	const response = await fetch(`${baseUrl}/users/self`, req);
-	if (response.status !== 200) {
-		throw new ZettleError(
-			`API Error: ${response.statusText}`,
-			await getZettleErrorInfo(response),
-		);
-	}
+	const response = await zettleFetch(`${baseUrl}/users/self`, { credentials });
 
 	const json = await response.json();
 	return {
