@@ -1,0 +1,21 @@
+<script src="../dist/zettle-api.js"></script>
+
+Client ID <input id="client-id" />
+API key <input id="api-key" />
+
+<button onclick="test()">Test</button>
+
+<script>
+	const { fetchCredentials, fetchPurchases } = ZettleApi;
+
+	async function test() {
+		const clientId = document.getElementById('client-id').attributes.value;
+		const apiKey = document.getElementById('api-key').attributes.value;
+
+			const credentials = await fetchCredentials(clientId, apiKey);
+
+			const purchases = await fetchPurchases(credentials);
+
+			console.log(purchases);
+	}
+</script>

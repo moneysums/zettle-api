@@ -2,6 +2,7 @@
 	"scripts": {
 		"fix": "prettier . --write && eslint . --fix",
 		"build": "rimraf dist && tsc",
+		"build:browser": "rollup -c",
 		"test:func": "jest test/func",
 		"test": "jest"
 	},
@@ -16,6 +17,7 @@
 		"jest": "^30.0.5",
 		"prettier": "^3.6.2",
 		"rimraf": "^6.0.1",
+		"rollup": "^4.46.2",
 		"ts-jest": "^29.4.0",
 		"typescript": "<5.9.0",
 		"typescript-eslint": "^8.38.0"

@@ -1,16 +1,10 @@
-import { zettleFetch } from './zettle-fetch';
-
-export interface Credentials {
-	clientId: string;
-	apiKey: string;
-	accessToken: string;
-	accessTokenExpires: number;
-}
+import { zettleFetch, type Credentials } from './zettle-fetch';
 
 export interface UserInfo {
 	uuid: string;
 	organizationUuid: string;
 }
+
 const baseUrl = 'https://oauth.zettle.com';
 
 /**
@@ -24,12 +18,15 @@ export const fetchCredentials = async (
 	apiKey: string,
 ): Promise<Credentials> => {
 	const requestTime = new Date().valueOf();
-	const body = `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&client_id=${clientId}&assertion=${apiKey}`;
 
 	const response = await zettleFetch(`${baseUrl}/token`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-		body,
+		params: {
+			grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+			client_id: clientId,
+			assertion: apiKey,
+		},
 	});
 
 	const json = await response.json();

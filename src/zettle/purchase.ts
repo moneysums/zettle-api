@@ -1,3 +1,5 @@
+import { zettleFetch, type Credentials } from './zettle-fetch';
+
 export interface Purchase {
 	uuid: string;
 	organizationUuid: string;
@@ -33,16 +35,10 @@ const baseUrl = 'https://purchase.izettle.com';
 export const fetchPurchases = async (
 	credentials: Credentials,
 ): Promise<PurchasesList> => {
-	const req: RequestInit = {
-		headers: { Authorization: `Bearer ${credentials.accessToken}` },
-	};
-	const response = await fetch(`${baseUrl}/purchases/v2`, req);
-	if (response.status !== 200) {
-		throw new ApiError(
-			`API Error: ${response.statusText}`,
-			await getApiErrorInfo(response),
-		);
-	}
+	const response = await zettleFetch(`${baseUrl}/purchases/v2`, {
+		credentials,
+		// params: { limit: '10' },
+	});
 
 	const json = await response.json();
 	return json as PurchasesList;
